@@ -40,11 +40,11 @@ Danach http://localhost:8799 im Browser öffnen.
 
 ## Spielmodi
 
-- **Krabbeln:** die Wiese von oben, der Käfer läuft in alle Richtungen.
+- **Krabbeln:** die Wiese von oben, der Käfer läuft in alle Richtungen. Ab Level 2 krabbelt er von selbst weiter, man gibt nur die Richtung an.
 - **Fliegen:** 3D, der Käfer fliegt von selbst vorwärts, man lenkt links und rechts.
 - **Höhenflug:** wie Fliegen, zusätzlich hoch und runter. Hindernisse über dem Käfer klingen höher und steigend, Hindernisse darunter tiefer und fallend.
 
-Die Flugmodi haben fünf Levels, von sehr langsam bis sehr schnell. Nach einem Sieg führt der Startknopf ins nächste Level.
+Jeder Modus hat fünf Levels mit steigendem Tempo. Nach einem Sieg führt der Startknopf ins nächste Level.
 
 ## Nutzung
 
@@ -58,7 +58,7 @@ Die Flugmodi haben fünf Levels, von sehr langsam bis sehr schnell. Nach einem S
 
 ## Einstellungen
 
-- `src/crawl.js`: Anzahl Hindernisse, Geschwindigkeit beim Krabbeln
+- `src/crawl.js`: Anzahl Hindernisse, Tempo der Levels beim Krabbeln
 - `src/obstacles.js`: Hörweite, Mindestabstände beim Krabbeln
 - `src/flight.js`: Grösse des Gartens, Tempo der Levels, Hörweite beim Fliegen
 - `src/sounds.js`: Klang der einzelnen Hindernisse

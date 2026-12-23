@@ -8,7 +8,7 @@ const HALF_WIDTH = 500;     // Der Garten ist 1000 breit ...
 const LENGTH = 1500;        // ... und 1500 lang
 const CEILING = 260;
 // Tempo pro Level: speed und climb in Einheiten, turn in Bogenmass pro Sekunde
-export const LEVELS = [
+const LEVELS = [
     { speed: 35, turn: 1.1, climb: 50 },
     { speed: 55, turn: 1.3, climb: 65 },
     { speed: 78, turn: 1.5, climb: 80 },
@@ -31,7 +31,6 @@ const CAMERA_UP = 55;
 
 export default class FlightMode {
     startText = 'Los! Fliege zur weissen Blume.';
-    hasLevels = true;
     level = 1;
 
     constructor(ctx, width, height, image, withHeight) {

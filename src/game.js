@@ -1,5 +1,5 @@
 import CrawlMode from './crawl.js';
-import FlightMode, { LEVELS } from './flight.js';
+import FlightMode from './flight.js';
 import GameAudio from './audio.js';
 import { setupTouchpad } from './touchpad.js';
 import { clamp } from './utils.js';
@@ -45,7 +45,7 @@ let audio = null;
 export const game = {
     state: 'ready', // ready, playing, crashed, won
     mode: modes.krabbeln,
-    level: 1,          // gilt für die Flugmodi
+    level: 1,
     nextLevel: null,   // nach einem Sieg: Level, das der Startknopf als nächstes startet
     showObstacles: false,
     crashes: 0,
@@ -151,7 +151,7 @@ async function startGame() {
     game.state = 'playing';
     setObstaclesVisible(false);
     document.body.classList.add('started');
-    setStatus(levelText() + game.mode.startText);
+    setStatus(`Level ${game.level}: ${game.mode.startText}`);
     startButton.textContent = 'Neues Spiel';
     startButton.disabled = false;
     colorButton.disabled = false;
@@ -159,11 +159,6 @@ async function startGame() {
         game.lastFrame = performance.now();
         requestAnimationFrame(gameLoop);
     }
-}
-
-// «Level 2: » in den Flugmodi, sonst nichts
-function levelText() {
-    return game.mode.hasLevels ? `Level ${game.level}: ` : '';
 }
 
 // mood: '' | 'crash' | 'win', färbt das Schild
@@ -216,9 +211,8 @@ function win(now) {
     audio.playWin();
     setObstaclesVisible(true);
     const time = Math.round((now - game.startTime) / 1000);
-    const done = game.mode.hasLevels ? `Level ${game.level} geschafft!` : 'Geschafft!';
-    setStatus(`${done} Zeit: ${time} s, Zusammenstösse: ${game.crashes}`, 'win');
-    if (game.mode.hasLevels && game.level < LEVELS.length) {
+    setStatus(`Level ${game.level} geschafft! Zeit: ${time} s, Zusammenstösse: ${game.crashes}`, 'win');
+    if (game.level < levelButtons.length) {
         game.nextLevel = game.level + 1;
         startButton.textContent = `Zu Level ${game.nextLevel}`;
     }

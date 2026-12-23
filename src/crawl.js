@@ -5,11 +5,22 @@ import { HEARING_RANGE, placeObstacles } from './obstacles.js';
 import { clamp, gapBetween, nearness } from './utils.js';
 
 const NUMBER_OF_OBSTACLES = 10;
-const SPEED = 110; // Pixel pro Sekunde
+const RELEASE_DELAY = 0.12; // Sekunden
+// Tempo pro Level in Pixeln pro Sekunde. auto: der Käfer krabbelt von selbst weiter
+const LEVELS = [
+    { speed: 110, auto: false },
+    { speed: 40, auto: true },
+    { speed: 60, auto: true },
+    { speed: 85, auto: true },
+    { speed: 115, auto: true }
+];
 
 export default class CrawlMode {
-    startText = 'Los! Krabble zur weissen Blume.';
-    hasLevels = false;
+    level = 1;
+
+    get startText() {
+        return LEVELS[this.level - 1].auto ? 'Los! Gib dem Käfer eine Richtung.' : 'Los! Krabble zur weissen Blume.';
+    }
 
     constructor(ctx, width, height, pixelRatio, image) {
         this.ctx = ctx;
@@ -31,6 +42,8 @@ export default class CrawlMode {
     backToStart() {
         this.avatar = new Avatar(this.startField.x, this.startField.y, this.image);
         this.atWall = false;
+        this.heading = { x: 0, y: 0 };
+        this.releaseTime = 0;
     }
 
     // Liefert 'crash', 'goal' oder null
@@ -43,13 +56,15 @@ export default class CrawlMode {
     }
 
     move(seconds, keys, audio) {
-        const length = Math.hypot(keys.x, keys.y);
+        const { auto, speed } = LEVELS[this.level - 1];
+        const direction = auto ? this.autoDirection(seconds, keys) : keys;
+        const length = Math.hypot(direction.x, direction.y);
         if (length === 0) {
             this.atWall = false;
             return;
         }
         const { avatar } = this;
-        avatar.move(keys.x / length * SPEED * seconds, keys.y / length * SPEED * seconds);
+        avatar.move(direction.x / length * speed * seconds, direction.y / length * speed * seconds);
 
         const margin = avatar.size / 2;
         const x = clamp(avatar.x, margin, this.width - margin);
@@ -59,6 +74,23 @@ export default class CrawlMode {
         this.atWall = hitsWall;
         avatar.x = x;
         avatar.y = y;
+    }
+
+    // Der Käfer behält seine Richtung bei, bis eine neue kommt.
+    // Vor der ersten Richtung wartet er am Start.
+    autoDirection(seconds, keys) {
+        const { heading } = this;
+        if (keys.x === 0 && keys.y === 0) {
+            this.releaseTime = 0;
+            return heading;
+        }
+        // Beim Loslassen einer Schräge gehen die zwei Tasten nie genau gleichzeitig hoch.
+        // Darum gilt eine einzelne übrig gebliebene Taste erst nach kurzer Zeit.
+        const leftover = heading.x !== 0 && heading.y !== 0 &&
+            ((keys.x === heading.x && keys.y === 0) || (keys.y === heading.y && keys.x === 0));
+        this.releaseTime = leftover ? this.releaseTime + seconds : 0;
+        if (!leftover || this.releaseTime > RELEASE_DELAY) this.heading = { ...keys };
+        return this.heading;
     }
 
     updateSounds(audio) {

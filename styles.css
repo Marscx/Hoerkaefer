@@ -21,14 +21,9 @@ body {
     background: linear-gradient(#cfeaf7, #eef6d6 45%, #c3de92) fixed;
 }
 
-[data-mode="fliegen"],
-[data-mode="hoehenflug"] {
-    --rest: 434px; /* Platz für die Level-Knöpfe */
-}
-
 main {
     /* Das Spielfeld bleibt so klein, dass alles auf den Bildschirm passt */
-    width: min(100%, 824px, max(420px, (100dvh - var(--rest, 385px)) * 4 / 3));
+    width: min(100%, 824px, max(420px, (100dvh - 434px) * 4 / 3));
     margin: 0 auto;
 }
 
@@ -68,18 +63,13 @@ h1 {
     background: var(--cream);
 }
 
-/* Level: nur in den Flugmodi */
+/* Level */
 .levels {
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
     margin-bottom: 10px;
-}
-
-[data-mode="fliegen"] .levels,
-[data-mode="hoehenflug"] .levels {
-    display: flex;
 }
 
 .levels button[data-level] {
@@ -233,7 +223,7 @@ button:disabled {
 
 /* Vor dem Start steht die Anleitung da, danach das Steuerkreuz */
 .touch .started .intro[data-for],
-.touch .started[data-mode] .levels {
+.touch .started .levels {
     display: none;
 }
 
