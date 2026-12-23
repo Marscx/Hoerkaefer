@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Marienkäfer Spiel</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="assets/images/bugy.png" type="image/png">
+</head>
+
+<body>
+    <main>
+        <header>
+            <h1>Marienkäfer Spiel</h1>
+            <p class="intro">Setze Kopfhörer auf und steuere den Käfer mit
+                <span class="keyboard-only">den Pfeiltasten</span><span class="touch-only">dem Steuerkreuz</span>
+                zur weissen Blume.
+                Die Hindernisse siehst du nicht, du hörst sie: je schneller und lauter, desto näher.
+                Von vorne (oben) klingt es hell, von hinten (unten) dumpf.</p>
+        </header>
+        <canvas id="gameCanvas" width="800" height="600" role="img" aria-label="Wiese von oben mit Käfer, Start unten links und Ziel oben rechts"></canvas>
+        <div class="controls">
+            <p id="status" role="status">Bereit?</p>
+            <div id="touchpad" role="group" aria-label="Steuerkreuz">
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                    <circle class="pad" cx="100" cy="100" r="97" />
+                    <path data-key="ArrowUp" d="M100 18 128 56H72Z" />
+                    <path data-key="ArrowDown" d="M100 182 72 144h56Z" />
+                    <path data-key="ArrowLeft" d="M18 100 56 72v56Z" />
+                    <path data-key="ArrowRight" d="M182 100 144 128V72Z" />
+                    <circle class="center" cx="100" cy="100" r="20" />
+                </svg>
+            </div>
+            <div class="buttons">
+                <button id="startButton">Spiel starten</button>
+                <button id="colorButton">Hindernisse zeigen</button>
+            </div>
+        </div>
+    </main>
+    <script src="src/game.js" type="module"></script>
+</body>
+
+</html>

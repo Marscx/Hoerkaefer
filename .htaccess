@@ -1,0 +1,7 @@
+# Browser sollen immer nachfragen, ob es eine neue Version gibt,
+# sonst sehen Besucher nach einem Update noch das alte Spiel.
+<IfModule mod_headers.c>
+<FilesMatch "\.(html?|js|css)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

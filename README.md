@@ -1,0 +1,58 @@
+# Ladybug Game
+
+Dies ist ein einfaches JavaScript-Spiel, in dem ein Avatar in Form eines Marienkäfers mit den Pfeiltasten über ein Spielfeld navigiert. Der Spieler muss akustischen Hindernissen im Dunkeln ausweichen.
+
+## Projektstruktur
+
+```
+ladybug-game
+├── src
+│   ├── game.js          # Einstiegspunkt des Spiels
+│   ├── avatar.js        # Definition der Avatar-Klasse
+│   ├── audio.js         # Räumlicher Klang (Web Audio, HRTF)
+│   ├── meadow.js        # Wiese, Start und Ziel
+│   ├── obstacleArt.js   # Zeichnungen der Hindernisse
+│   ├── touchpad.js      # Steuerkreuz für Handy und iPad
+│   ├── sounds.js        # Die zehn Geräusche der Hindernisse
+│   ├── obstacles.js     # Hindernis-Klasse und zufällige Platzierung
+│   └── utils.js         # Hilfsfunktionen
+├── assets
+│   ├── sounds
+│   │   └── obstacle-sound.mp3  # Audio-Datei für Hindernisse
+│   └── images
+│       └── bugy.png            # Bild des Marienkäfers
+├── index.html          # Haupt-HTML-Datei
+├── styles.css          # CSS-Stile für das Spiel
+└── README.md           # Dokumentation
+```
+
+## Starten
+
+Das Spiel braucht einen lokalen Webserver, ein Doppelklick auf `index.html` genügt nicht:
+
+```
+python3 -m http.server 8799
+```
+
+Danach http://localhost:8799 im Browser öffnen.
+
+## Nutzung
+
+- Kopfhörer aufsetzen (links und rechts richtig herum) und das Spiel starten.
+- Mit den Pfeiltasten den Marienkäfer steuern, auf Handy und iPad mit dem Steuerkreuz. Die Hindernisse sind unsichtbar.
+- Das Ziel ist die grosse weisse Blume oben rechts.
+- Jedes Hindernis hat ein eigenes Geräusch: je näher, desto schneller und lauter.
+- «Hindernisse zeigen» blendet die Hindernisse mit dem Namen ihres Geräusches ein.
+- Oben auf dem Spielfeld ist vorne. Was hinter dem Käfer (unten) liegt, klingt dumpfer.
+- Bei einem Zusammenstoss geht es zurück zum Start, die Hindernisse bleiben am gleichen Ort.
+
+## Einstellungen
+
+- `src/game.js`: Anzahl Hindernisse, Geschwindigkeit
+- `src/obstacles.js`: Hörweite, Mindestabstände
+- `src/sounds.js`: Klang der einzelnen Hindernisse
+- `src/audio.js`: Lautstärke der Hindernisse
+
+## Lizenz
+
+Dieses Projekt ist unter der MIT-Lizenz lizenziert.
