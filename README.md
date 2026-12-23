@@ -1,11 +1,11 @@
-# Ladybug Game
+# Hörkäfer
 
 Dies ist ein einfaches JavaScript-Spiel, in dem ein Avatar in Form eines Marienkäfers mit den Pfeiltasten über ein Spielfeld navigiert. Der Spieler muss akustischen Hindernissen im Dunkeln ausweichen.
 
 ## Projektstruktur
 
 ```
-ladybug-game
+Hoerkaefer
 ├── src
 │   ├── game.js          # Einstiegspunkt des Spiels
 │   ├── avatar.js        # Definition der Avatar-Klasse
