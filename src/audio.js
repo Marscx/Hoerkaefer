@@ -30,10 +30,23 @@ export default class GameAudio {
         return new SpatialSource(this.ctx, this.out);
     }
 
-    playObstacle(source, sound, volume) {
+    // Lässt ein Hindernis im Takt klingen. near: 0 = Hörgrenze, 1 = Berührung.
+    // above: -1 = weit unter dem Käfer, 0 = gleich hoch, 1 = weit darüber
+    pulse(obstacle, near, above = 0) {
+        const now = this.ctx.currentTime;
+        if (near <= 0 || now < obstacle.nextPulse) return;
+        this.playObstacle(obstacle.source, obstacle.sound, 0.25 + 0.75 * near * near, above);
+        obstacle.nextPulse = now + 0.65 - 0.53 * near; // Je näher, desto schneller
+    }
+
+    playObstacle(source, sound, volume, above = 0) {
+        const t = this.ctx.currentTime;
         const node = this.ctx.createBufferSource();
         const gain = this.ctx.createGain();
         node.buffer = sound.buffer;
+        // Über dem Käfer: höher und steigend. Darunter: tiefer und fallend.
+        node.playbackRate.setValueAtTime(2 ** (above * 0.4), t);
+        node.playbackRate.exponentialRampToValueAtTime(2 ** (above * 1.1), t + 0.15);
         gain.gain.value = volume * LAUTSTAERKE_HINDERNIS;
         node.connect(gain).connect(source.input);
         node.start();
@@ -95,12 +108,12 @@ class SpatialSource {
         this.panner.panningModel = 'HRTF';
         this.panner.rolloffFactor = 0; // Die Distanz regelt das Spiel selbst
         this.input.connect(this.filter).connect(this.panner).connect(out);
-        this.setDirection(0, -1, true);
+        this.setDirection(0, -1, 0, true);
     }
 
-    // dx, dy: Vektor vom Käfer zur Schallquelle in Spielfeld-Pixeln
-    setDirection(dx, dy, immediately = false) {
-        const length = Math.hypot(dx, dy) || 1;
+    // Vektor vom Käfer zur Schallquelle: dx = rechts, dy = hinten, above = oben
+    setDirection(dx, dy, above = 0, immediately = false) {
+        const length = Math.hypot(dx, dy, above) || 1;
         const right = dx / length;
         const behind = dy / length; // 1 = genau hinter dem Käfer (unten)
         // Vorne und hinten klingen über Kopfhörer sehr ähnlich.
@@ -111,6 +124,7 @@ class SpatialSource {
             else param.setTargetAtTime(value, this.ctx.currentTime, 0.02);
         };
         set(this.panner.positionX, right);
+        set(this.panner.positionY, above / length);
         set(this.panner.positionZ, behind);
         set(this.filter.frequency, cutoff);
         set(this.input.gain, 1 + 0.6 * Math.max(0, behind)); // Gleicht die Dämpfung des Filters aus

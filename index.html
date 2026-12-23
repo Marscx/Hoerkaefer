@@ -13,13 +13,26 @@
     <main>
         <header>
             <h1>Hörkäfer</h1>
-            <p class="intro">Setze Kopfhörer auf und steuere den Käfer mit
+            <div class="modes" role="group" aria-label="Spielmodus">
+                <button data-mode="krabbeln">Krabbeln</button>
+                <button data-mode="fliegen">Fliegen</button>
+                <button data-mode="hoehenflug">Höhenflug</button>
+            </div>
+            <p class="intro" data-for="krabbeln">Setze Kopfhörer auf und steuere den Käfer mit
                 <span class="keyboard-only">den Pfeiltasten</span><span class="touch-only">dem Steuerkreuz</span>
                 zur weissen Blume.
                 Die Hindernisse siehst du nicht, du hörst sie: je schneller und lauter, desto näher.
                 Von vorne (oben) klingt es hell, von hinten (unten) dumpf.</p>
+            <p class="intro" data-for="fliegen">Setze Kopfhörer auf. Der Käfer fliegt von selbst, du lenkst mit
+                <span class="keyboard-only">den Pfeiltasten</span><span class="touch-only">dem Steuerkreuz</span>
+                nach links und rechts.
+                Hörst du ein Hindernis rechts, dann weiche nach links aus.
+                Klingt es in der Mitte und hell, ist es direkt vor dir.</p>
+            <p class="intro" data-for="hoehenflug">Wie Fliegen, aber du steuerst auch hoch und runter.
+                Hindernisse über dir klingen höher und steigend, Hindernisse unter dir tiefer und fallend.
+                Bleibt der Ton gleich, ist das Hindernis auf deiner Höhe.</p>
         </header>
-        <canvas id="gameCanvas" width="800" height="600" role="img" aria-label="Wiese von oben mit Käfer, Start unten links und Ziel oben rechts"></canvas>
+        <canvas id="gameCanvas" width="800" height="600" role="img" aria-label="Spielfeld mit Käfer und Ziel"></canvas>
         <div class="controls">
             <p id="status" role="status">Bereit?</p>
             <div id="touchpad" role="group" aria-label="Steuerkreuz">

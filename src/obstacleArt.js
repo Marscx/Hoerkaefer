@@ -4,15 +4,18 @@
 const INK = '#2b2118';
 const TAU = Math.PI * 2;
 
-export function drawObstacleArt(ctx, name, x, y) {
+export function drawObstacleArt(ctx, name, x, y, scale = 1, shadow = true) {
     ctx.save();
     ctx.translate(x, y);
+    ctx.scale(scale, scale);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.fillStyle = 'rgba(30, 60, 20, 0.28)'; // Schatten
-    ctx.beginPath();
-    ctx.ellipse(2, 5, 21, 19, 0, 0, TAU);
-    ctx.fill();
+    if (shadow) {
+        ctx.fillStyle = 'rgba(30, 60, 20, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(2, 5, 21, 19, 0, 0, TAU);
+        ctx.fill();
+    }
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
     ART[name](ctx);

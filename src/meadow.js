@@ -78,10 +78,16 @@ export function drawStart(ctx, { x, y, size }) {
 export function drawGoal(ctx, { x, y, size }) {
     ctx.save();
     ctx.translate(x, y);
+    drawDaisy(ctx, size);
+    ctx.restore();
+    drawLabel(ctx, 'Ziel', x, y + size + 26);
+}
+
+export function drawDaisy(ctx, size) {
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#c3ccd6';
-    ctx.lineWidth = 1;
-    for (let petal = 0; petal < 12; petal++) { // Margerite
+    ctx.lineWidth = size / 20;
+    for (let petal = 0; petal < 12; petal++) {
         ctx.rotate(Math.PI / 6);
         ctx.beginPath();
         ctx.ellipse(0, -size * 0.85, size * 0.25, size * 0.6, 0, 0, Math.PI * 2);
@@ -90,8 +96,6 @@ export function drawGoal(ctx, { x, y, size }) {
     }
     ctx.fillStyle = '#ffc62b';
     circle(ctx, 0, 0, size * 0.45);
-    ctx.restore();
-    drawLabel(ctx, 'Ziel', x, y + size + 26);
 }
 
 // below: Die Schrift steht unter ihrem Objekt und wächst darum nach unten
@@ -120,7 +124,7 @@ function circle(ctx, x, y, radius) {
     ctx.fill();
 }
 
-function seededRandom(seed) {
+export function seededRandom(seed) {
     return () => {
         seed = (seed * 16807) % 2147483647;
         return seed / 2147483647;

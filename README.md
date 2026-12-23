@@ -7,7 +7,9 @@ Dies ist ein einfaches JavaScript-Spiel, in dem ein Avatar in Form eines Marienk
 ```
 Hoerkaefer
 ├── src
-│   ├── game.js          # Einstiegspunkt des Spiels
+│   ├── game.js          # Einstiegspunkt: Modus-Auswahl, Ablauf, Eingabe
+│   ├── crawl.js         # Modus «Krabbeln» (von oben)
+│   ├── flight.js        # Modi «Fliegen» und «Höhenflug» (3D)
 │   ├── avatar.js        # Definition der Avatar-Klasse
 │   ├── audio.js         # Räumlicher Klang (Web Audio, HRTF)
 │   ├── meadow.js        # Wiese, Start und Ziel
@@ -36,6 +38,12 @@ python3 -m http.server 8799
 
 Danach http://localhost:8799 im Browser öffnen.
 
+## Spielmodi
+
+- **Krabbeln:** die Wiese von oben, der Käfer läuft in alle Richtungen.
+- **Fliegen:** 3D, der Käfer fliegt von selbst vorwärts, man lenkt links und rechts.
+- **Höhenflug:** wie Fliegen, zusätzlich hoch und runter. Hindernisse über dem Käfer klingen höher und steigend, Hindernisse darunter tiefer und fallend.
+
 ## Nutzung
 
 - Kopfhörer aufsetzen (links und rechts richtig herum) und das Spiel starten.
@@ -48,8 +56,9 @@ Danach http://localhost:8799 im Browser öffnen.
 
 ## Einstellungen
 
-- `src/game.js`: Anzahl Hindernisse, Geschwindigkeit
-- `src/obstacles.js`: Hörweite, Mindestabstände
+- `src/crawl.js`: Anzahl Hindernisse, Geschwindigkeit beim Krabbeln
+- `src/obstacles.js`: Hörweite, Mindestabstände beim Krabbeln
+- `src/flight.js`: Grösse des Gartens, Geschwindigkeit, Hörweite beim Fliegen
 - `src/sounds.js`: Klang der einzelnen Hindernisse
 - `src/audio.js`: Lautstärke der Hindernisse
 

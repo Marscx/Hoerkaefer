@@ -23,7 +23,7 @@ body {
 
 main {
     /* Das Spielfeld bleibt so klein, dass alles auf den Bildschirm passt */
-    width: min(100%, 824px, max(420px, (100dvh - 330px) * 4 / 3));
+    width: min(100%, 824px, max(420px, (100dvh - 385px) * 4 / 3));
     margin: 0 auto;
 }
 
@@ -39,6 +39,39 @@ h1 {
     margin: 0 auto 16px;
     line-height: 1.4;
     text-wrap: balance;
+}
+
+/* Spielmodus */
+.modes {
+    display: inline-flex;
+    gap: 4px;
+    margin: 4px 0 10px;
+    padding: 4px;
+    background: var(--hedge);
+    border-radius: 999px;
+}
+
+.modes button {
+    padding: 8px 20px;
+    font-size: 16px;
+    color: #ffffff;
+    background: transparent;
+}
+
+.modes button[aria-pressed="true"] {
+    color: var(--ink);
+    background: var(--cream);
+}
+
+/* Nur die Anleitung des gewählten Modus */
+.intro {
+    display: none;
+}
+
+[data-mode="krabbeln"] [data-for="krabbeln"],
+[data-mode="fliegen"] [data-for="fliegen"],
+[data-mode="hoehenflug"] [data-for="hoehenflug"] {
+    display: block;
 }
 
 /* Hecke rund um die Wiese */
@@ -165,7 +198,7 @@ button:disabled {
 }
 
 /* Vor dem Start steht die Anleitung da, danach das Steuerkreuz */
-.touch .started .intro {
+.touch .started .intro[data-for] {
     display: none;
 }
 
@@ -205,14 +238,32 @@ button:disabled {
     stroke-linejoin: round;
 }
 
+/* Beim Fliegen auf fester Höhe wirken nur links und rechts */
+[data-mode="fliegen"] #touchpad [data-key="ArrowUp"],
+[data-mode="fliegen"] #touchpad [data-key="ArrowDown"] {
+    opacity: 0.15;
+}
+
 #touchpad path.active {
     fill: var(--ladybug);
     stroke: var(--ladybug);
 }
 
+.touch .modes {
+    display: flex;
+    margin: 6px auto 10px;
+    max-width: 420px;
+}
+
+.touch .modes button {
+    flex: 1;
+    padding: 9px 4px;
+    font-size: 15px;
+}
+
 @media (orientation: portrait) {
     .touch {
-        --pad-size: clamp(150px, 27dvh, 260px);
+        --pad-size: clamp(150px, 26dvh, 260px);
     }
 
     .touch main {
@@ -221,6 +272,11 @@ button:disabled {
 
     .touch h1 {
         font-size: clamp(28px, 6vw, 40px);
+    }
+
+    /* Auf dem Handy zählt während des Spiels jeder Millimeter */
+    .touch .started h1 {
+        display: none;
     }
 
     .touch .buttons {
@@ -311,6 +367,19 @@ button:disabled {
         min-height: 46px;
         margin: 0 0 8px;
         font-size: 14px;
+    }
+
+    .touch {
+        --pad-size: min(var(--panel), 34dvh);
+    }
+
+    .touch .modes {
+        margin: 0 0 6px;
+    }
+
+    .touch .modes button {
+        padding: 6px 2px;
+        font-size: 13px;
     }
 
     .touch .started #touchpad {
