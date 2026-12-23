@@ -23,6 +23,7 @@ canvas.height = HEIGHT * pixelRatio;
 ctx.scale(pixelRatio, pixelRatio);
 
 const startButton = document.getElementById('startButton');
+const stopButton = document.getElementById('stopButton');
 const colorButton = document.getElementById('colorButton');
 const statusText = document.getElementById('status');
 const modeButtons = document.querySelectorAll('[data-mode]');
@@ -43,7 +44,7 @@ let audioContext = null;
 let audio = null;
 
 export const game = {
-    state: 'ready', // ready, playing, crashed, won
+    state: 'ready', // ready, playing, crashed, paused, won
     mode: modes.krabbeln,
     level: 1,
     nextLevel: null,   // nach einem Sieg: Level, das der Startknopf als nächstes startet
@@ -51,10 +52,17 @@ export const game = {
     crashes: 0,
     startTime: 0,
     crashTime: 0,
+    pauseTime: 0,
     lastFrame: 0
 };
 
-startButton.addEventListener('click', startGame);
+startButton.addEventListener('click', () => {
+    startButton.blur(); // Sonst würde die Leertaste den Knopf nochmals drücken
+    if (game.state === 'playing' || game.state === 'crashed') pause();
+    else if (game.state === 'paused') resume();
+    else startGame();
+});
+stopButton.addEventListener('click', () => chooseMode(document.body.dataset.mode));
 colorButton.addEventListener('click', () => setObstaclesVisible(!game.showObstacles));
 modeButtons.forEach(button => button.addEventListener('click', () => chooseMode(button.dataset.mode)));
 levelButtons.forEach(button => button.addEventListener('click', () => {
@@ -62,12 +70,23 @@ levelButtons.forEach(button => button.addEventListener('click', () => {
     chooseMode(document.body.dataset.mode);
 }));
 document.addEventListener('keydown', event => {
+    const pauseKey = event.key === 'Escape' || (event.key === ' ' && event.target.tagName !== 'BUTTON');
+    if (pauseKey && !event.repeat && ['playing', 'crashed', 'paused'].includes(game.state)) {
+        event.preventDefault();
+        if (game.state === 'paused') resume();
+        else pause();
+        return;
+    }
     if (!(event.key in KEYS) || game.state === 'ready') return;
     event.preventDefault(); // Seite nicht scrollen
     pressed.add(event.key);
 });
 document.addEventListener('keyup', event => pressed.delete(event.key));
 window.addEventListener('blur', () => pressed.clear());
+// App gewechselt, Tab gewechselt oder Bildschirm gesperrt
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && (game.state === 'playing' || game.state === 'crashed')) pause();
+});
 
 if (navigator.maxTouchPoints > 0) document.documentElement.classList.add('touch');
 setupTouchpad(document.getElementById('touchpad'), keys => {
@@ -91,15 +110,14 @@ function setLevel(level) {
 function chooseMode(name) {
     pressed.clear();
     game.mode = modes[name];
-    game.state = 'ready';
     game.nextLevel = null;
+    setState('ready');
     document.body.dataset.mode = name;
     document.body.classList.remove('started');
     modeButtons.forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === name));
     releaseSources();
     game.mode.obstacles = [];
     game.mode.backToStart();
-    startButton.textContent = 'Spiel starten';
     colorButton.disabled = true; // Hindernisse gibt es erst nach dem Start
     setStatus('Bereit?');
     setObstaclesVisible(false);
@@ -114,7 +132,6 @@ function releaseSources() {
 
 async function startGame() {
     startButton.disabled = true;
-    startButton.blur();
     try {
         // Browser erlauben Ton erst nach einem Klick, darum entsteht der AudioContext hier
         // und muss auf iOS noch vor dem ersten await gestartet werden.
@@ -148,17 +165,43 @@ async function startGame() {
     });
     game.crashes = 0;
     game.startTime = performance.now();
-    game.state = 'playing';
+    setState('playing');
     setObstaclesVisible(false);
     document.body.classList.add('started');
     setStatus(`Level ${game.level}: ${game.mode.startText}`);
-    startButton.textContent = 'Neues Spiel';
     startButton.disabled = false;
     colorButton.disabled = false;
     if (firstRound) {
         game.lastFrame = performance.now();
         requestAnimationFrame(gameLoop);
     }
+}
+
+function setState(state) {
+    game.state = state;
+    document.body.classList.toggle('paused', state === 'paused');
+    startButton.textContent = {
+        ready: 'Spiel starten',
+        playing: 'Pause',
+        crashed: 'Pause',
+        paused: 'Weiter',
+        won: game.nextLevel ? `Zu Level ${game.nextLevel}` : 'Neues Spiel'
+    }[state];
+}
+
+function pause() {
+    if (game.state === 'crashed') game.mode.backToStart();
+    pressed.clear();
+    game.pauseTime = performance.now();
+    setState('paused');
+    setStatus('Pause');
+}
+
+function resume() {
+    game.startTime += performance.now() - game.pauseTime; // Die Pause zählt nicht zur Zeit
+    pressed.clear();
+    setState('playing');
+    setStatus(`Level ${game.level}: Weiter geht’s!`);
 }
 
 // mood: '' | 'crash' | 'win', färbt das Schild
@@ -174,7 +217,7 @@ function gameLoop(now) {
 
     if (game.state === 'crashed' && now - game.crashTime > CRASH_PAUSE) {
         game.mode.backToStart();
-        game.state = 'playing';
+        setState('playing');
     }
     if (game.state === 'playing') {
         const event = game.mode.update(seconds, direction(), audio);
@@ -199,7 +242,7 @@ function direction() {
 }
 
 function crash(now) {
-    game.state = 'crashed';
+    setState('crashed');
     game.crashTime = now;
     game.crashes++;
     audio.playCrash();
@@ -207,15 +250,12 @@ function crash(now) {
 }
 
 function win(now) {
-    game.state = 'won';
+    game.nextLevel = game.level < levelButtons.length ? game.level + 1 : null;
+    setState('won');
     audio.playWin();
     setObstaclesVisible(true);
     const time = Math.round((now - game.startTime) / 1000);
     setStatus(`Level ${game.level} geschafft! Zeit: ${time} s, Zusammenstösse: ${game.crashes}`, 'win');
-    if (game.level < levelButtons.length) {
-        game.nextLevel = game.level + 1;
-        startButton.textContent = `Zu Level ${game.nextLevel}`;
-    }
 }
 
 function setObstaclesVisible(visible) {
@@ -226,4 +266,16 @@ function setObstaclesVisible(visible) {
 
 function draw() {
     game.mode.draw(game.showObstacles);
+    if (game.state === 'paused') drawPause();
+}
+
+function drawPause() {
+    ctx.fillStyle = 'rgba(31, 77, 34, 0.55)';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillStyle = '#fffbea';
+    [-46, 14].forEach(x => {
+        ctx.beginPath();
+        ctx.roundRect(WIDTH / 2 + x, HEIGHT / 2 - 55, 32, 110, 9);
+        ctx.fill();
+    });
 }

@@ -159,6 +159,14 @@ button {
     box-shadow: 0 5px 0 var(--ladybug-dark);
 }
 
+/* In der Pause gibt es nur «Weiter» und «Beenden» */
+body:not(.paused) #stopButton,
+.paused #colorButton,
+.touch .started.paused #touchpad {
+    display: none;
+}
+
+#stopButton,
 #colorButton {
     color: var(--ink);
     background: var(--cream);
@@ -170,6 +178,7 @@ button:hover {
 }
 
 #startButton:active,
+#stopButton:active,
 #colorButton:active {
     transform: translateY(4px);
     box-shadow: 0 1px 0 var(--ink);
@@ -307,6 +316,10 @@ button:disabled {
     .touch .buttons {
         flex-wrap: nowrap;
         gap: 10px;
+    }
+
+    .touch .buttons #stopButton {
+        padding-inline: 28px;
     }
 
     .touch .buttons button {

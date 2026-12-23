@@ -54,6 +54,7 @@ Jeder Modus hat fünf Levels mit steigendem Tempo. Nach einem Sieg führt der St
 - Jedes Hindernis hat ein eigenes Geräusch: je näher, desto schneller und lauter.
 - «Hindernisse zeigen» blendet die Hindernisse mit dem Namen ihres Geräusches ein.
 - Oben auf dem Spielfeld ist vorne. Was hinter dem Käfer (unten) liegt, klingt dumpfer.
+- Pause: roter Knopf, Leertaste oder Esc. Beim Wechsel in eine andere App pausiert das Spiel von selbst.
 - Bei einem Zusammenstoss geht es zurück zum Start, die Hindernisse bleiben am gleichen Ort.
 
 ## Einstellungen
