@@ -7,9 +7,14 @@ import { clamp, nearness } from './utils.js';
 const HALF_WIDTH = 500;     // Der Garten ist 1000 breit ...
 const LENGTH = 1500;        // ... und 1500 lang
 const CEILING = 260;
-const SPEED = 105;          // Einheiten pro Sekunde
-const TURN_SPEED = 1.7;     // Bogenmass pro Sekunde
-const CLIMB_SPEED = 95;
+// Tempo pro Level: speed und climb in Einheiten, turn in Bogenmass pro Sekunde
+export const LEVELS = [
+    { speed: 35, turn: 1.1, climb: 50 },
+    { speed: 55, turn: 1.3, climb: 65 },
+    { speed: 78, turn: 1.5, climb: 80 },
+    { speed: 105, turn: 1.7, climb: 95 },
+    { speed: 140, turn: 2.1, climb: 120 }
+];
 const HEARING_RANGE = 260;
 const NUMBER_OF_OBSTACLES = 10;
 const OBSTACLE_RADIUS = 40;
@@ -26,6 +31,8 @@ const CAMERA_UP = 55;
 
 export default class FlightMode {
     startText = 'Los! Fliege zur weissen Blume.';
+    hasLevels = true;
+    level = 1;
 
     constructor(ctx, width, height, image, withHeight) {
         this.ctx = ctx;
@@ -58,11 +65,12 @@ export default class FlightMode {
 
     update(seconds, keys, audio) {
         const { beetle, goal } = this;
-        beetle.heading += keys.x * TURN_SPEED * seconds;
+        const { speed, turn, climb } = LEVELS[this.level - 1];
+        beetle.heading += keys.x * turn * seconds;
         beetle.roll += (keys.x * 0.45 - beetle.roll) * Math.min(1, seconds * 8);
-        const x = beetle.x + Math.sin(beetle.heading) * SPEED * seconds;
-        const z = beetle.z + Math.cos(beetle.heading) * SPEED * seconds;
-        const y = beetle.y - (this.withHeight ? keys.y * CLIMB_SPEED * seconds : 0);
+        const x = beetle.x + Math.sin(beetle.heading) * speed * seconds;
+        const z = beetle.z + Math.cos(beetle.heading) * speed * seconds;
+        const y = beetle.y - (this.withHeight ? keys.y * climb * seconds : 0);
 
         beetle.x = clamp(x, -HALF_WIDTH + 25, HALF_WIDTH - 25);
         beetle.z = clamp(z, 25, LENGTH - 25);

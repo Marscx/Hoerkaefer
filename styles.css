@@ -21,9 +21,14 @@ body {
     background: linear-gradient(#cfeaf7, #eef6d6 45%, #c3de92) fixed;
 }
 
+[data-mode="fliegen"],
+[data-mode="hoehenflug"] {
+    --rest: 434px; /* Platz für die Level-Knöpfe */
+}
+
 main {
     /* Das Spielfeld bleibt so klein, dass alles auf den Bildschirm passt */
-    width: min(100%, 824px, max(420px, (100dvh - 385px) * 4 / 3));
+    width: min(100%, 824px, max(420px, (100dvh - var(--rest, 385px)) * 4 / 3));
     margin: 0 auto;
 }
 
@@ -61,6 +66,35 @@ h1 {
 .modes button[aria-pressed="true"] {
     color: var(--ink);
     background: var(--cream);
+}
+
+/* Level: nur in den Flugmodi */
+.levels {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 10px;
+}
+
+[data-mode="fliegen"] .levels,
+[data-mode="hoehenflug"] .levels {
+    display: flex;
+}
+
+.levels button[data-level] {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    font-size: 17px;
+    color: var(--ink);
+    background: var(--cream);
+}
+
+.levels button[data-level][aria-pressed="true"] {
+    color: #ffffff;
+    background: var(--ladybug);
 }
 
 /* Nur die Anleitung des gewählten Modus */
@@ -198,7 +232,8 @@ button:disabled {
 }
 
 /* Vor dem Start steht die Anleitung da, danach das Steuerkreuz */
-.touch .started .intro[data-for] {
+.touch .started .intro[data-for],
+.touch .started[data-mode] .levels {
     display: none;
 }
 
@@ -295,6 +330,17 @@ button:disabled {
     }
 }
 
+/* Kleine Handys: Platz für Level und Anleitung */
+@media (orientation: portrait) and (max-height: 740px) {
+    .touch body:not(.started) #status {
+        display: none;
+    }
+
+    .touch body:not(.started) .buttons {
+        margin-top: 16px;
+    }
+}
+
 /* Querformat: links die Wiese, rechts die Steuerung */
 @media (orientation: landscape) {
     .touch {
@@ -345,12 +391,24 @@ button:disabled {
 
 /* Handy im Querformat: wenig Höhe */
 @media (orientation: landscape) and (max-height: 500px) {
-    .touch .started h1 {
+    .touch h1 {
         display: none;
     }
 
-    .touch h1 {
-        font-size: 22px;
+    .touch .levels {
+        gap: 5px;
+        margin-bottom: 6px;
+        font-size: 12px;
+    }
+
+    .touch .levels span {
+        display: none;
+    }
+
+    .touch .levels button[data-level] {
+        width: 27px;
+        height: 27px;
+        font-size: 14px;
     }
 
     .touch .intro {

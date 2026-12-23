@@ -1,5 +1,5 @@
 import CrawlMode from './crawl.js';
-import FlightMode from './flight.js';
+import FlightMode, { LEVELS } from './flight.js';
 import GameAudio from './audio.js';
 import { setupTouchpad } from './touchpad.js';
 import { clamp } from './utils.js';
@@ -26,6 +26,7 @@ const startButton = document.getElementById('startButton');
 const colorButton = document.getElementById('colorButton');
 const statusText = document.getElementById('status');
 const modeButtons = document.querySelectorAll('[data-mode]');
+const levelButtons = document.querySelectorAll('[data-level]');
 
 const avatarImage = new Image();
 avatarImage.onload = draw;
@@ -44,6 +45,8 @@ let audio = null;
 export const game = {
     state: 'ready', // ready, playing, crashed, won
     mode: modes.krabbeln,
+    level: 1,          // gilt für die Flugmodi
+    nextLevel: null,   // nach einem Sieg: Level, das der Startknopf als nächstes startet
     showObstacles: false,
     crashes: 0,
     startTime: 0,
@@ -54,6 +57,10 @@ export const game = {
 startButton.addEventListener('click', startGame);
 colorButton.addEventListener('click', () => setObstaclesVisible(!game.showObstacles));
 modeButtons.forEach(button => button.addEventListener('click', () => chooseMode(button.dataset.mode)));
+levelButtons.forEach(button => button.addEventListener('click', () => {
+    setLevel(Number(button.dataset.level));
+    chooseMode(document.body.dataset.mode);
+}));
 document.addEventListener('keydown', event => {
     if (!(event.key in KEYS) || game.state === 'ready') return;
     event.preventDefault(); // Seite nicht scrollen
@@ -73,12 +80,19 @@ setupTouchpad(document.getElementById('touchpad'), keys => {
     if (audio && audioContext.state !== 'running') audioContext.resume();
 }));
 
+setLevel(1);
 chooseMode('krabbeln');
+
+function setLevel(level) {
+    game.level = level;
+    levelButtons.forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.level) === level));
+}
 
 function chooseMode(name) {
     pressed.clear();
     game.mode = modes[name];
     game.state = 'ready';
+    game.nextLevel = null;
     document.body.dataset.mode = name;
     document.body.classList.remove('started');
     modeButtons.forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === name));
@@ -123,6 +137,9 @@ async function startGame() {
 
     const firstRound = game.lastFrame === 0;
     releaseSources();
+    if (game.nextLevel) setLevel(game.nextLevel);
+    game.nextLevel = null;
+    game.mode.level = game.level;
     game.mode.newRound();
     // Die Plätze sind zufällig, darum genügt es, die Geräusche der Reihe nach zu verteilen
     game.mode.obstacles.forEach((obstacle, i) => {
@@ -134,7 +151,7 @@ async function startGame() {
     game.state = 'playing';
     setObstaclesVisible(false);
     document.body.classList.add('started');
-    setStatus(game.mode.startText);
+    setStatus(levelText() + game.mode.startText);
     startButton.textContent = 'Neues Spiel';
     startButton.disabled = false;
     colorButton.disabled = false;
@@ -142,6 +159,11 @@ async function startGame() {
         game.lastFrame = performance.now();
         requestAnimationFrame(gameLoop);
     }
+}
+
+// «Level 2: » in den Flugmodi, sonst nichts
+function levelText() {
+    return game.mode.hasLevels ? `Level ${game.level}: ` : '';
 }
 
 // mood: '' | 'crash' | 'win', färbt das Schild
@@ -194,7 +216,12 @@ function win(now) {
     audio.playWin();
     setObstaclesVisible(true);
     const time = Math.round((now - game.startTime) / 1000);
-    setStatus(`Geschafft! Zeit: ${time} Sekunden, Zusammenstösse: ${game.crashes}`, 'win');
+    const done = game.mode.hasLevels ? `Level ${game.level} geschafft!` : 'Geschafft!';
+    setStatus(`${done} Zeit: ${time} s, Zusammenstösse: ${game.crashes}`, 'win');
+    if (game.mode.hasLevels && game.level < LEVELS.length) {
+        game.nextLevel = game.level + 1;
+        startButton.textContent = `Zu Level ${game.nextLevel}`;
+    }
 }
 
 function setObstaclesVisible(visible) {

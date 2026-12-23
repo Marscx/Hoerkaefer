@@ -44,6 +44,8 @@ Danach http://localhost:8799 im Browser öffnen.
 - **Fliegen:** 3D, der Käfer fliegt von selbst vorwärts, man lenkt links und rechts.
 - **Höhenflug:** wie Fliegen, zusätzlich hoch und runter. Hindernisse über dem Käfer klingen höher und steigend, Hindernisse darunter tiefer und fallend.
 
+Die Flugmodi haben fünf Levels, von sehr langsam bis sehr schnell. Nach einem Sieg führt der Startknopf ins nächste Level.
+
 ## Nutzung
 
 - Kopfhörer aufsetzen (links und rechts richtig herum) und das Spiel starten.
@@ -58,7 +60,7 @@ Danach http://localhost:8799 im Browser öffnen.
 
 - `src/crawl.js`: Anzahl Hindernisse, Geschwindigkeit beim Krabbeln
 - `src/obstacles.js`: Hörweite, Mindestabstände beim Krabbeln
-- `src/flight.js`: Grösse des Gartens, Geschwindigkeit, Hörweite beim Fliegen
+- `src/flight.js`: Grösse des Gartens, Tempo der Levels, Hörweite beim Fliegen
 - `src/sounds.js`: Klang der einzelnen Hindernisse
 - `src/audio.js`: Lautstärke der Hindernisse
 

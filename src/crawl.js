@@ -9,6 +9,7 @@ const SPEED = 110; // Pixel pro Sekunde
 
 export default class CrawlMode {
     startText = 'Los! Krabble zur weissen Blume.';
+    hasLevels = false;
 
     constructor(ctx, width, height, pixelRatio, image) {
         this.ctx = ctx;
