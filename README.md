@@ -28,6 +28,10 @@ Hoerkaefer
 └── README.md           # Dokumentation
 ```
 
+## Code verstehen
+
+Wie die Dateien zusammenhängen und wo man beginnt, steht in [AUFBAU.md](AUFBAU.md).
+
 ## Starten
 
 Das Spiel braucht einen lokalen Webserver, ein Doppelklick auf `index.html` genügt nicht:

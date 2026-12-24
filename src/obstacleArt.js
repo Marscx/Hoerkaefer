@@ -1,9 +1,14 @@
 // Zeichnungen der Hindernisse, passend zu den Namen in sounds.js.
 // Jede füllt ungefähr einen Kreis mit Radius 20 um den Nullpunkt: so gross ist das Hindernis im Spiel.
 
+// Zeichenbefehle kurz erklärt: moveTo setzt den Stift an, lineTo zieht eine Gerade,
+// quadraticCurveTo und bezierCurveTo ziehen Bögen, arc und ellipse Kreise und Ovale,
+// fill füllt die Form, stroke zieht den Rand.
 const INK = '#2b2118';
 const TAU = Math.PI * 2;
 
+// Zeichnet das Hindernis «name» an die Stelle x, y. Das ist die einzige Funktion,
+// die andere Dateien aufrufen.
 export function drawObstacleArt(ctx, name, x, y, scale = 1, shadow = true) {
     ctx.save();
     ctx.translate(x, y);
@@ -22,6 +27,7 @@ export function drawObstacleArt(ctx, name, x, y, scale = 1, shadow = true) {
     ctx.restore();
 }
 
+// Hilfen, damit die Zeichnungen unten kurz bleiben: beliebige Form, Oval, Linien, Auge.
 function shape(ctx, fill, build, outlined = true) {
     ctx.beginPath();
     build();
@@ -50,6 +56,8 @@ function eye(ctx, x, y, radius) {
     oval(ctx, INK, x, y, radius * 0.5, radius * 0.5, 0, false);
 }
 
+// Pro Geräusch eine Zeichnung. Die Namen müssen zu sounds.js passen.
+// Um ein neues Hindernis zu ergänzen, braucht es je einen Eintrag hier und dort.
 const ART = {
     Grille(ctx) {
         lines(ctx, INK, 2,

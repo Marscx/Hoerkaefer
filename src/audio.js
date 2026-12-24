@@ -2,10 +2,16 @@
 // Die Karte ist fest: oben auf dem Spielfeld = vor dir, rechts = rechts.
 // Ein Ton von rechts heisst also immer: Das Hindernis liegt in Richtung Pfeil rechts.
 
+// So funktioniert Web Audio: Man steckt Bausteine («Nodes») wie Kabel hintereinander:
+// Tonquelle -> Lautstärke -> Filter -> Richtung (Panner) -> Lautsprecher.
+// HRTF ist ein Modell, wie Kopf und Ohren einen Ton aus einer Richtung verändern.
+// Damit hört man über Kopfhörer, wo etwas steht.
 import { createObstacleSounds } from './sounds.js';
 
 const LAUTSTAERKE_HINDERNIS = 0.47;
 
+// Eine «class» ist ein Bauplan. «constructor» läuft einmal beim Erzeugen mit «new».
+// «this.…» sind die Werte, die dieses eine Objekt sich merkt.
 export default class GameAudio {
     constructor(ctx) {
         this.ctx = ctx;
@@ -19,6 +25,7 @@ export default class GameAudio {
         this.obstacleSounds = [];
     }
 
+    // Lädt die mp3-Datei und baut daraus die Liste der Hindernis-Geräusche (siehe sounds.js).
     async load(url) {
         const response = await fetch(url);
         if (!response.ok) throw new Error(`${url}: ${response.status}`);
@@ -26,6 +33,7 @@ export default class GameAudio {
         this.obstacleSounds = createObstacleSounds(this.ctx, sample);
     }
 
+    // Jedes Hindernis bekommt seine eigene Tonquelle mit eigener Richtung.
     createSource() {
         return new SpatialSource(this.ctx, this.out);
     }
@@ -39,6 +47,7 @@ export default class GameAudio {
         obstacle.nextPulse = now + 0.65 - 0.53 * near; // Je näher, desto schneller
     }
 
+    // Spielt ein Geräusch einmal ab. «playbackRate» ändert Tempo und damit die Tonhöhe.
     playObstacle(source, sound, volume, above = 0) {
         const t = this.ctx.currentTime;
         const node = this.ctx.createBufferSource();
@@ -52,22 +61,26 @@ export default class GameAudio {
         node.start();
     }
 
+    // Zusammenstoss: fallender rauer Ton plus kurzes Rauschen.
     playCrash() {
         const t = this.ctx.currentTime;
         this.playTone(this.out, 160, t, 0.5, 0.5, 'sawtooth', 50);
         this.playBuffer(this.noise, this.out, t, 0, 0.25, 0.4, 0.5);
     }
 
+    // Anstossen am Rand: kurzer tiefer Ton.
     playWall() {
         this.playTone(this.out, 110, this.ctx.currentTime, 0.12, 0.4, 'sine', 70);
     }
 
+    // Ziel erreicht: vier aufsteigende Töne (Frequenzen in Hertz: c, e, g, c).
     playWin() {
         [523, 659, 784, 1047].forEach((f, i) => {
             this.playTone(this.out, f, this.ctx.currentTime + i * 0.14, 0.4, 0.3, 'triangle');
         });
     }
 
+    // Spielt einen Ausschnitt aus einer fertigen Tonaufnahme («Buffer»).
     playBuffer(buffer, target, time, offset, duration, volume, rate) {
         const node = this.ctx.createBufferSource();
         node.buffer = buffer;
@@ -77,6 +90,7 @@ export default class GameAudio {
         node.stop(time + duration);
     }
 
+    // Erzeugt einen Ton direkt («Oscillator»), der von einer Frequenz zur andern gleiten kann.
     playTone(target, frequency, time, duration, volume, type, endFrequency = frequency) {
         const node = this.ctx.createOscillator();
         node.type = type;
@@ -87,6 +101,8 @@ export default class GameAudio {
         node.stop(time + duration);
     }
 
+    // Lautstärkeverlauf («Hüllkurve»): in 3 Millisekunden laut, dann ausklingen.
+    // Ohne diesen Verlauf würde es beim Start und Ende knacken.
     envelope(target, time, duration, volume) {
         const gain = this.ctx.createGain();
         gain.gain.setValueAtTime(0.0001, time);
@@ -97,6 +113,8 @@ export default class GameAudio {
     }
 }
 
+// Eine Tonquelle mit Richtung. Kette: input -> filter -> panner -> Ausgang.
+// Der Filter («lowpass») lässt nur Töne unter einer Grenzfrequenz durch, das klingt dumpfer.
 class SpatialSource {
     constructor(ctx, out) {
         this.ctx = ctx;
@@ -123,6 +141,7 @@ class SpatialSource {
             if (immediately) param.value = value;
             else param.setTargetAtTime(value, this.ctx.currentTime, 0.02);
         };
+        // Koordinaten des Panners: X = rechts, Y = oben, Z = hinten.
         set(this.panner.positionX, right);
         set(this.panner.positionY, above / length);
         set(this.panner.positionZ, behind);
@@ -130,6 +149,7 @@ class SpatialSource {
         set(this.input.gain, 1 + 0.6 * Math.max(0, behind)); // Gleicht die Dämpfung des Filters aus
     }
 
+    // Kabel ziehen, wenn das Hindernis nicht mehr gebraucht wird.
     dispose() {
         this.input.disconnect();
         this.filter.disconnect();
@@ -137,6 +157,7 @@ class SpatialSource {
     }
 }
 
+// Eine halbe Sekunde Rauschen: lauter Zufallszahlen zwischen -1 und 1.
 function createNoise(ctx) {
     const buffer = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
     const data = buffer.getChannelData(0);

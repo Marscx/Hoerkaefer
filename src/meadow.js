@@ -1,3 +1,4 @@
+// Alles rund um die Wiese: Hintergrund, Start, Ziel, Schrift und Zufall.
 // Zeichnet die Wiese einmal in ein eigenes Bild, damit das Spiel flüssig bleibt.
 export function createMeadow(width, height, scale) {
     const canvas = document.createElement('canvas');
@@ -54,6 +55,8 @@ export function createMeadow(width, height, scale) {
     return canvas;
 }
 
+// Der Startplatz: ein grünes Blatt. «bezierCurveTo» zeichnet eine geschwungene Linie
+// über Hilfspunkte.
 export function drawStart(ctx, { x, y, size }) {
     ctx.save();
     ctx.translate(x, y);
@@ -75,6 +78,7 @@ export function drawStart(ctx, { x, y, size }) {
     drawLabel(ctx, 'Start', x + 4, y - size - 10, false);
 }
 
+// Das Ziel: die weisse Blume mit Schild.
 export function drawGoal(ctx, { x, y, size }) {
     ctx.save();
     ctx.translate(x, y);
@@ -83,6 +87,7 @@ export function drawGoal(ctx, { x, y, size }) {
     drawLabel(ctx, 'Ziel', x, y + size + 26);
 }
 
+// Gänseblümchen um den Nullpunkt: 12 Blätter, jeweils um 30 Grad weitergedreht.
 export function drawDaisy(ctx, size) {
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#c3ccd6';
@@ -118,12 +123,15 @@ export function drawLabel(ctx, text, x, y, below = true) {
     ctx.restore();
 }
 
+// Ausgefüllter Kreis.
 function circle(ctx, x, y, radius) {
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
 }
 
+// Zufallszahlen zwischen 0 und 1 mit festem Startwert («seed»): gleicher Startwert,
+// gleiche Folge. Math.random() kann das nicht.
 export function seededRandom(seed) {
     return () => {
         seed = (seed * 16807) % 2147483647;

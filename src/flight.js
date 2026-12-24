@@ -1,5 +1,13 @@
 // Spielmodi «Fliegen» und «Höhenflug»: der Käfer fliegt durch einen Garten in 3D.
 // x = rechts, y = Höhe, z = Richtung Ziel. Der Käfer fliegt von selbst vorwärts.
+//
+// Aufbau dieser Datei:
+// 1. Einstellungen (Grössen, Level, Kamera)
+// 2. Klasse FlightMode: Ablauf (update), Töne (updateSounds), Zeichnen (draw …)
+// 3. Hilfsfunktionen: Hindernisse verteilen, Landschaft erzeugen und zeichnen
+//
+// Die 3D-Darstellung ist selbst gerechnet: project() rechnet jeden Punkt im Garten
+// auf eine Stelle im Bild um. Je weiter weg, desto kleiner und näher beim Horizont.
 import { drawDaisy, drawLabel, seededRandom } from './meadow.js';
 import { drawObstacleArt } from './obstacleArt.js';
 import { clamp, nearness } from './utils.js';
@@ -24,11 +32,14 @@ const GOAL_RADIUS = 75;
 const GOAL_HEIGHT = 90;
 
 // Kamera hinter dem Käfer
+// FOCAL: Brennweite, grösser = stärker herangezoomt. HORIZON: Höhe des Horizonts im Bild.
+// CAMERA_BACK und CAMERA_UP: wie weit die Kamera hinter und über dem Käfer steht.
 const FOCAL = 520;
 const HORIZON = 200;
 const CAMERA_BACK = 150;
 const CAMERA_UP = 55;
 
+// withHeight: false = «Fliegen» (feste Höhe), true = «Höhenflug».
 export default class FlightMode {
     startText = 'Los! Fliege zur weissen Blume.';
     level = 1;
@@ -45,12 +56,15 @@ export default class FlightMode {
         this.backToStart();
     }
 
+    // Neue Runde: Ziel zufällig setzen und Hindernisse neu verteilen.
     newRound() {
         this.goal = { x: (Math.random() - 0.5) * 600, z: LENGTH - 90 };
         this.obstacles = placeInGarden(this.goal, this.withHeight);
         this.backToStart();
     }
 
+    // Käfer zurück an den Start, mit Blick zum Ziel.
+    // heading: Blickrichtung als Winkel. roll: Schräglage beim Drehen, nur fürs Auge.
     backToStart() {
         const start = { x: 0, z: 60 };
         this.beetle = {
@@ -62,15 +76,19 @@ export default class FlightMode {
         this.atWall = false;
     }
 
+    // Ein Zeitschritt: drehen, vorwärts fliegen, Wände und Zusammenstösse prüfen.
+    // Rückgabe: 'crash', 'goal' oder null.
     update(seconds, keys, audio) {
         const { beetle, goal } = this;
         const { speed, turn, climb } = LEVELS[this.level - 1];
         beetle.heading += keys.x * turn * seconds;
         beetle.roll += (keys.x * 0.45 - beetle.roll) * Math.min(1, seconds * 8);
+        // sin und cos zerlegen die Blickrichtung in einen Schritt nach x und einen nach z.
         const x = beetle.x + Math.sin(beetle.heading) * speed * seconds;
         const z = beetle.z + Math.cos(beetle.heading) * speed * seconds;
         const y = beetle.y - (this.withHeight ? keys.y * climb * seconds : 0);
 
+        // Im Garten bleiben. Der Wandton klingt nur beim ersten Anstossen.
         beetle.x = clamp(x, -HALF_WIDTH + 25, HALF_WIDTH - 25);
         beetle.z = clamp(z, 25, LENGTH - 25);
         beetle.y = clamp(y, 25, CEILING);
@@ -83,12 +101,14 @@ export default class FlightMode {
         return null;
     }
 
+    // Freier Raum zwischen Käfer und Hindernis in 3D (<= 0: Zusammenstoss).
     gap(obstacle) {
         const { beetle } = this;
         return Math.hypot(obstacle.x - beetle.x, obstacle.y - beetle.y, obstacle.z - beetle.z) - OBSTACLE_RADIUS - BEETLE_RADIUS;
     }
 
     // Lage aus Sicht des Käfers: wie weit rechts, wie weit voraus
+    // Dazu werden die Koordinaten so gedreht, als schaute man mit dem Käfer nach vorne.
     fromBeetle({ x, z }) {
         const { beetle } = this;
         const sin = Math.sin(beetle.heading);
@@ -98,6 +118,7 @@ export default class FlightMode {
         return { right: dx * cos - dz * sin, ahead: dx * sin + dz * cos };
     }
 
+    // Richtet jedes Hindernisgeräusch aus und lässt es je nach Abstand klingen.
     updateSounds(audio) {
         this.obstacles.forEach(obstacle => {
             const { right, ahead } = this.fromBeetle(obstacle);
@@ -122,6 +143,7 @@ export default class FlightMode {
         };
     }
 
+    // Zeichnet ein Bild: Himmel und Boden, Gras, dann alle Gegenstände.
     draw(showObstacles) {
         const { ctx, scenery, goal, beetle } = this;
         this.drawBackground();
@@ -132,6 +154,8 @@ export default class FlightMode {
         });
 
         // Von hinten nach vorne zeichnen
+        // Dazu alle Gegenstände sammeln und nach Entfernung sortieren: Das Fernste wird zuerst
+        // gemalt, Näheres deckt es ab (wie beim Malen mit Deckfarben).
         const things = [];
         const add = (point, radius, y, paint) => {
             const p = this.project(point, y);
@@ -155,10 +179,12 @@ export default class FlightMode {
         this.drawGoalHint();
     }
 
+    // Ist der Gegenstand überhaupt im Bild? Sonst muss man ihn nicht zeichnen.
     onScreen(p, radius) {
         return p.x > -radius * p.scale && p.x < this.width + radius * p.scale;
     }
 
+    // Himmel mit Farbverlauf, Wolken, zwei Hügelketten und die Wiese.
     drawBackground() {
         const { ctx, width, height, beetle } = this;
         const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
@@ -179,6 +205,7 @@ export default class FlightMode {
                 disc(ctx, x + dx * cloud.size, cloud.y + dy * cloud.size, r * cloud.size);
             });
         });
+        // Die Hügel sind Wellenlinien aus zwei überlagerten Sinuskurven.
         const hills = (color, base, wave) => {
             ctx.fillStyle = color;
             ctx.beginPath();
@@ -198,6 +225,7 @@ export default class FlightMode {
         ctx.fillRect(0, HORIZON, width, height - HORIZON);
     }
 
+    // Schatten am Boden. Er zeigt fürs Auge, wie hoch etwas fliegt.
     drawShadow(point, radius) {
         const p = this.project(point);
         this.ctx.fillStyle = 'rgba(30, 60, 20, 0.28)';
@@ -206,12 +234,15 @@ export default class FlightMode {
         this.ctx.fill();
     }
 
+    // Hindernis mit Schatten, Zeichnung (obstacleArt.js) und Namensschild.
     drawObstacle(obstacle, p) {
         this.drawShadow(obstacle, OBSTACLE_RADIUS);
         drawObstacleArt(this.ctx, obstacle.sound.name, p.x, p.y, OBSTACLE_RADIUS * p.scale / 20, false);
         if (p.depth < 650) drawLabel(this.ctx, obstacle.sound.name, p.x, p.y - (OBSTACLE_RADIUS + 8) * p.scale, false);
     }
 
+    // Der Käfer, um seine Schräglage gedreht. «save» und «restore» merken und
+    // stellen die Einstellungen des Stifts wieder her.
     drawBeetle(p) {
         if (!this.image.complete) return;
         const { ctx, beetle } = this;
@@ -224,6 +255,7 @@ export default class FlightMode {
         ctx.restore();
     }
 
+    // Die Zielblume mit Stiel und Schild.
     drawGoalFlower(p) {
         const { ctx, goal } = this;
         const foot = this.project(goal);
@@ -263,6 +295,8 @@ export default class FlightMode {
     }
 }
 
+// Verteilt die Hindernisse zufällig, aber fair: nicht bei Start oder Ziel, mit
+// genügend Abstand zum Durchfliegen. Klappt es nicht, beginnt der Versuch von vorne.
 function placeInGarden(goal, withHeight) {
     const height = () => (withHeight ? OBSTACLE_RADIUS + Math.random() * (CEILING - 2 * OBSTACLE_RADIUS) : OBSTACLE_RADIUS);
     const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -292,6 +326,8 @@ function placeInGarden(goal, withHeight) {
     }
 }
 
+// Gras, Hecke, Bäume und Wolken. Der Zufall hat einen festen Startwert, darum
+// sieht der Garten jedes Mal gleich aus. Das hilft bei der Orientierung.
 function createScenery() {
     const random = seededRandom(11);
     const between = (min, max) => min + random() * (max - min);
@@ -302,6 +338,7 @@ function createScenery() {
         color: random() < 0.5 ? '#4f8a30' : '#b4d96f',
         flower: random() < 0.14 ? ['#ffe066', '#f7b6d2', '#c9b6f2'][Math.floor(random() * 3)] : null
     }));
+    // Die Hecke rund um den Garten.
     const bushes = [];
     const bush = (x, z) => bushes.push({ x: x + between(-8, 8), z: z + between(-8, 8), size: between(30, 42) });
     for (let x = -HALF_WIDTH; x <= HALF_WIDTH; x += 50) {
@@ -319,6 +356,7 @@ function createScenery() {
         if (i % 4 === 1) return { x: between(-900, 900), z: between(-600, -150), size };
         return { x: (i % 4 === 2 ? -1 : 1) * between(HALF_WIDTH + 110, 1100), z: between(-200, LENGTH + 200), size };
     });
+    // Wolken haben nur eine Himmelsrichtung (angle), keine Entfernung.
     const clouds = Array.from({ length: 11 }, (_, i) => ({
         angle: i / 11 * Math.PI * 2 + between(-0.15, 0.15),
         y: between(35, 105),
@@ -327,12 +365,14 @@ function createScenery() {
     return { tufts, bushes, trees, clouds };
 }
 
+// Ausgefüllter Kreis.
 function disc(ctx, x, y, radius) {
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
 }
 
+// Ein Grasbüschel aus drei Halmen, manchmal mit Blüte.
 function drawTuft(ctx, p, tuft) {
     const size = tuft.size * p.scale;
     ctx.strokeStyle = tuft.color;
@@ -352,6 +392,7 @@ function drawTuft(ctx, p, tuft) {
     }
 }
 
+// Ein Busch aus zwei Kreisen.
 function drawBush(ctx, p, bush) {
     const size = bush.size * p.scale;
     ctx.fillStyle = '#2f6b2e';
@@ -360,6 +401,7 @@ function drawBush(ctx, p, bush) {
     disc(ctx, p.x - size * 0.2, p.y - size * 0.85, size * 0.62);
 }
 
+// Ein Baum: Stamm als Rechteck, Krone aus drei Kreisen.
 function drawTree(ctx, p, tree) {
     const size = tree.size * p.scale;
     ctx.fillStyle = '#7a5230';

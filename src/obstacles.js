@@ -1,3 +1,6 @@
+// Hindernisse im Modus «Krabbeln»: wie eines aussieht und wo es steht.
+// (Beim Fliegen übernimmt das placeInGarden in flight.js.)
+
 import { drawLabel } from './meadow.js';
 import { drawObstacleArt } from './obstacleArt.js';
 
@@ -7,6 +10,8 @@ const RINGS = [35, 70, HEARING_RANGE];
 const MIN_SPACING = 115;     // Zwischen zwei Hindernissen passt der Käfer immer durch
 const MIN_FIELD_SPACING = 130; // Start und Ziel bleiben frei
 
+// Ein Hindernis: Position, Grösse (Radius), Geräusch und Tonquelle.
+// nextPulse: frühester Zeitpunkt für das nächste Geräusch.
 export default class Obstacle {
     constructor(x, y) {
         this.x = x;
@@ -17,6 +22,7 @@ export default class Obstacle {
         this.source = null;
     }
 
+    // Sichtbar wird es nur mit «Hindernisse zeigen» oder nach dem Sieg.
     draw(ctx) {
         // Schallwellen: der äusserste Kreis zeigt die Hörgrenze
         ctx.lineWidth = 2;
@@ -32,6 +38,8 @@ export default class Obstacle {
     }
 }
 
+// Zufällige Plätze mit genügend Abstand zueinander und zu Start und Ziel.
+// for (;;) ist eine Endlosschleife: Sie endet erst, wenn alle Platz gefunden haben.
 export function placeObstacles(count, width, height, freeFields) {
     const farEnough = (a, b, min) => Math.hypot(a.x - b.x, a.y - b.y) >= min;
     for (;;) {

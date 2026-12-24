@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 
+<!-- Aufbau: Kopf mit Modus, Level und Anleitung, Spielfeld (canvas), Bedienung. Verhalten: src/game.js, Aussehen: styles.css. -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -11,6 +12,7 @@
 
 <body>
     <main>
+        <!-- Modus, Level und Anleitung. «data-mode» und «data-level» liest game.js aus. -->
         <header>
             <h1>Hörkäfer</h1>
             <div class="modes" role="group" aria-label="Spielmodus">
@@ -42,7 +44,9 @@
                 Hindernisse über dir klingen höher und steigend, Hindernisse unter dir tiefer und fallend.
                 Bleibt der Ton gleich, ist das Hindernis auf deiner Höhe.</p>
         </header>
+        <!-- Das Spielfeld. Alles darin zeichnet das JavaScript. -->
         <canvas id="gameCanvas" width="800" height="600" role="img" aria-label="Spielfeld mit Käfer und Ziel"></canvas>
+        <!-- Statusschild, Steuerkreuz (nur Handy und iPad) und Knöpfe. -->
         <div class="controls">
             <p id="status" role="status">Bereit?</p>
             <div id="touchpad" role="group" aria-label="Steuerkreuz">
@@ -62,6 +66,7 @@
             </div>
         </div>
     </main>
+    <!-- type="module" erlaubt «import» zwischen den Dateien. Darum braucht es einen Webserver. -->
     <script src="src/game.js" type="module"></script>
 </body>
 

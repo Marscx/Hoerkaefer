@@ -1,3 +1,6 @@
+// Der Käfer im Modus «Krabbeln»: Position, Bild und Blickrichtung.
+
+// x, y: Mittelpunkt in Pixeln. size: Durchmesser.
 export default class Avatar {
     constructor(x, y, image) {
         this.x = x;
@@ -18,6 +21,7 @@ export default class Avatar {
         }
     }
 
+    // Dreht das Bild in die Laufrichtung. Winkel stehen im Bogenmass: Math.PI = 180 Grad.
     draw(ctx) {
         ctx.save();
         ctx.translate(this.x, this.y);

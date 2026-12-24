@@ -2,9 +2,12 @@
 // weil das Gehör die Richtung vor allem am Anfang eines Geräusches erkennt.
 // wave(t) liefert den Klang zum Zeitpunkt t (Sekunden).
 
+// Die Geräusche (ausser der Grille) werden nicht geladen, sondern Zahl für Zahl
+// berechnet. Eine Tonaufnahme ist eine lange Liste von Werten zwischen -1 und 1.
 const TARGET_LOUDNESS = 0.16;
 const CLICK = 0.5; // Anteil des Klicks
 
+// Grundbausteine: Sinuston (weich), Sägezahn (rau), Rauschen, Ausklingen.
 const sine = (f, t) => Math.sin(2 * Math.PI * f * t);
 const saw = (f, t) => 2 * ((f * t) % 1) - 1;
 const noise = () => Math.random() * 2 - 1;
@@ -12,6 +15,8 @@ const fade = (t, speed) => Math.exp(-t * speed);
 // Ton, der gleichmässig von Frequenz a nach b gleitet
 const glide = (a, b, duration, t) => Math.sin(2 * Math.PI * (a * t + (b - a) * t * t / (2 * duration)));
 
+// Ein Eintrag pro Geräusch: Name, Dauer in Sekunden und die Formel dafür.
+// Der Name muss auch in obstacleArt.js vorkommen (dort steht die Zeichnung).
 const SYNTHESIZED = [
     { name: 'Holz', duration: 0.09, wave: t => (sine(850, t) + 0.6 * sine(1430, t)) * fade(t, 60) },
     { name: 'Bongo', duration: 0.16, wave: t => (sine(390, t) + 0.5 * sine(820, t)) * fade(t, 28) + 0.8 * noise() * fade(t, 90) },
@@ -37,6 +42,8 @@ export function createObstacleSounds(ctx, sample) {
     ];
 }
 
+// Macht aus den Zahlen ein abspielbares Geräusch: gleiche Spitze, Klick am Anfang,
+// sanftes Ende und für alle etwa gleich laut.
 function toBuffer(ctx, data) {
     const rate = ctx.sampleRate;
     const peak = data.reduce((max, v) => Math.max(max, Math.abs(v)), 0);

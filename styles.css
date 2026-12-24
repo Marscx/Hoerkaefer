@@ -1,3 +1,6 @@
+/* Aussehen des Spiels. Reihenfolge: Farben, Grundlayout, Kopf, Spielfeld, Knöpfe, Handy/iPad. */
+
+/* Farben als Variablen: einmal hier ändern, gilt überall (Verwendung: var(--name)). */
 :root {
     --ink: #23391b;
     --hedge: #2f6b2e;
@@ -7,6 +10,7 @@
     --ladybug-dark: #8f1a10;
 }
 
+/* Grundlayout: Breiten gelten inklusive Rand und Innenabstand. */
 * {
     box-sizing: border-box;
 }
@@ -58,6 +62,7 @@ h1 {
     background: transparent;
 }
 
+/* Der gewählte Modus. «aria-pressed» setzt game.js; es hilft auch Screenreadern. */
 .modes button[aria-pressed="true"] {
     color: var(--ink);
     background: var(--cream);
@@ -135,6 +140,7 @@ h1 {
     gap: 14px;
 }
 
+/* Gemeinsames Aussehen aller Knöpfe. */
 button {
     padding: 13px 28px;
     font: inherit;
@@ -295,6 +301,7 @@ button:disabled {
     font-size: 15px;
 }
 
+/* «@media»: Regeln, die nur bei bestimmter Ausrichtung oder Grösse gelten. Hier: Hochformat. */
 @media (orientation: portrait) {
     .touch {
         --pad-size: clamp(150px, 26dvh, 260px);

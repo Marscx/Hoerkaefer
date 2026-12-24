@@ -1,4 +1,7 @@
 // Spielmodus «Krabbeln»: die Wiese von oben
+//
+// Hier schaut man von oben auf das Feld. Positionen sind direkt Pixel:
+// x von links nach rechts, y von oben nach unten.
 import Avatar from './avatar.js';
 import { createMeadow, drawGoal, drawStart } from './meadow.js';
 import { HEARING_RANGE, placeObstacles } from './obstacles.js';
@@ -15,13 +18,16 @@ const LEVELS = [
     { speed: 115, auto: true }
 ];
 
+// Dieser Modus hat dieselben Funktionen wie FlightMode, damit game.js beide gleich behandeln kann.
 export default class CrawlMode {
     level = 1;
 
+    // «get»: wird wie ein Wert gelesen (mode.startText), aber jedes Mal neu berechnet.
     get startText() {
         return LEVELS[this.level - 1].auto ? 'Los! Gib dem Käfer eine Richtung.' : 'Los! Krabble zur weissen Blume.';
     }
 
+    // Start unten links, Ziel oben rechts.
     constructor(ctx, width, height, pixelRatio, image) {
         this.ctx = ctx;
         this.width = width;
@@ -34,11 +40,13 @@ export default class CrawlMode {
         this.backToStart();
     }
 
+    // Neue Runde: Hindernisse neu verteilen.
     newRound() {
         this.obstacles = placeObstacles(NUMBER_OF_OBSTACLES, this.width, this.height, [this.startField, this.goalField]);
         this.backToStart();
     }
 
+    // Käfer zurück an den Start, ohne Richtung.
     backToStart() {
         this.avatar = new Avatar(this.startField.x, this.startField.y, this.image);
         this.atWall = false;
@@ -55,6 +63,8 @@ export default class CrawlMode {
         return null;
     }
 
+    // Bewegt den Käfer. Die Richtung wird auf die Länge 1 gebracht, sonst wäre er
+    // schräg schneller als gerade.
     move(seconds, keys, audio) {
         const { auto, speed } = LEVELS[this.level - 1];
         const direction = auto ? this.autoDirection(seconds, keys) : keys;
@@ -66,6 +76,7 @@ export default class CrawlMode {
         const { avatar } = this;
         avatar.move(direction.x / length * speed * seconds, direction.y / length * speed * seconds);
 
+        // Am Rand stoppen und beim ersten Anstossen den Wandton spielen.
         const margin = avatar.size / 2;
         const x = clamp(avatar.x, margin, this.width - margin);
         const y = clamp(avatar.y, margin, this.height - margin);
@@ -93,6 +104,7 @@ export default class CrawlMode {
         return this.heading;
     }
 
+    // Richtet jedes Hindernisgeräusch aus und lässt es je nach Abstand klingen.
     updateSounds(audio) {
         const { avatar } = this;
         this.obstacles.forEach(obstacle => {
@@ -101,6 +113,7 @@ export default class CrawlMode {
         });
     }
 
+    // Wiese, Start, Ziel, allenfalls Hindernisse, zuletzt der Käfer.
     draw(showObstacles) {
         const { ctx } = this;
         ctx.drawImage(this.meadow, 0, 0, this.width, this.height);
